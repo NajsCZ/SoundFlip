@@ -4,9 +4,9 @@
 <h1 align="center">SoundFlip</h1>
 <p align="center"><strong>Automatic audio switching for Windows 11</strong></p>
 <p align="center">
-  <a href="https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.2/SoundFlip-2.1.2-Windows-x64.zip"><img src="DownloadButton.svg" width="360" alt="Download SoundFlip for Windows x64 (ZIP)"></a>
+  <a href="https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.3/SoundFlip-2.1.3-Windows-x64.zip"><img src="DownloadButton.svg" width="360" alt="Download SoundFlip for Windows x64 (ZIP)"></a>
 </p>
-<p align="center"><a href="https://github.com/NajsCZ/SoundFlip/releases/tag/v2.1.2">Version 2.1.2</a> · 2.59 MB · No installation required · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="https://github.com/NajsCZ/SoundFlip/releases/tag/v2.1.3">Version 2.1.3</a> · 2.60 MB · No installation required · <a href="LICENSE">MIT license</a></p>
 
 **Turn on your headphones or plug them in, and SoundFlip switches your audio to them. Turn them off or disconnect them, and your audio goes back to your speakers.**
 
@@ -26,7 +26,7 @@ SoundFlip can check the wireless connection on supported receivers. It can also 
 
 **No installation is required.** SoundFlip runs directly from the folder where you extract it.
 
-1. [Download the Windows ZIP](https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.2/SoundFlip-2.1.2-Windows-x64.zip).
+1. [Download the Windows ZIP](https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.3/SoundFlip-2.1.3-Windows-x64.zip).
 2. Right-click the ZIP in File Explorer and select **Extract All**. Choose a permanent folder on your C: drive, such as `C:\SoundFlip`, or any other folder where you can save files.
 3. Open the extracted folder and double-click `SoundFlip.exe`. Keep `HeadsetControl.exe` in the same folder.
 
@@ -39,7 +39,7 @@ The ZIP also includes the `Source` and `ThirdParty` folders, `LICENSE` and `READ
 1. Choose your **Headphones** and **Speakers**. Click each padlock to keep that selection even when the device is off at startup.
 2. Choose **Connection detection** using the table below.
 3. Keep the speaker volume low and leave **Automatic switching** off. Turn your headphones on and off and check that the status changes both ways.
-4. Enable **Automatic switching**. Optionally select **Start with Windows**, then minimize the window to the system tray.
+4. Enable **Automatic switching**. Select **Start with Windows** if you want SoundFlip to launch when you sign in.
 
 | Your setup | Detection mode | What triggers a switch |
 | --- | --- | --- |
@@ -47,6 +47,12 @@ The ZIP also includes the `Source` and `ThirdParty` folders, `LICENSE` and `READ
 | Bluetooth, wired or USB headphones | **Windows device availability** | Windows marks the headphone output active or inactive. |
 
 If your speakers are off when you sign in, SoundFlip keeps the locked selection and waits for them to return. You can unlock and reselect an output if a driver update changes its Windows device ID.
+
+### Use SoundFlip in the system tray
+
+- **Hide the window** by clicking **X** or minimizing it. If automatic switching is on, it keeps working in the background.
+- **Reopen the window** by clicking the SoundFlip icon near the Windows clock. If the icon is hidden, click the up arrow first.
+- **Quit SoundFlip** by right-clicking the tray icon and selecting **Exit**. Do this before replacing the files with a newer version.
 
 ## Compatibility and privacy
 
@@ -63,7 +69,7 @@ Use 64-bit Windows 11 with the .NET Framework 4.8 or 4.8.1 C# compiler. No NuGet
 1. Clone this repository or extract the source ZIP into a writable folder.
 2. Download the [HeadsetControl 4.4.0 portable Windows executable](https://github.com/Sapd/HeadsetControl/releases/download/4.4.0/headsetcontrol-windows-x86_64.exe). Save it as `HeadsetControl.exe` next to `Build.cmd`. If you are building from the Windows package's Source folder, the build script copies the bundled helper from the parent folder.
 3. Open PowerShell in that folder and run `Get-FileHash .\HeadsetControl.exe -Algorithm SHA256`. Compare the result with the pinned checksum below.
-4. Close any running copy of SoundFlip. Run `.\Build.cmd` to compile or `.\RunChecks.cmd` to rebuild, run the tests and generate a UI preview. Launch `SoundFlip.exe`.
+4. Right-click the SoundFlip tray icon and choose **Exit** if the app is running. Run `.\Build.cmd` to compile or `.\RunChecks.cmd` to rebuild, run the tests and generate a UI preview. Launch `SoundFlip.exe`.
 
 Expected SHA-256 for the helper
 

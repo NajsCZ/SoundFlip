@@ -60,7 +60,7 @@ class Design {
   g.DrawImage(Logo,24,18,51,51);
   Text(g,"SoundFlip",85,15,300,35,26,White,true);
   Text(g,"Automatic audio switching",86,47,370,23,14,Muted);
-  Text(g,"v2.1.2",432,27,83,30,14,Muted,true,true);
+  Text(g,"v2.1.3",432,27,83,30,14,Muted,true,true);
   using(var brush=new LinearGradientBrush(new Rectangle(24,84,492,78),Color.FromArgb(21,42,55),Color.FromArgb(34,28,58),0f))
   using(var path=Box(24,84,492,78,15))g.FillPath(brush,path);
   Color tone=cfg.Enabled?Green:Muted;

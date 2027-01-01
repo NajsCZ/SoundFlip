@@ -21,7 +21,7 @@ static class Support {
   return Profile+"/"+amount.ToString("0.##",CultureInfo.InvariantCulture)+code;
  }
  public static string Contact(bool bug){
-  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 2.1.2 - "+(bug?"Bug report":"Feature idea"));
+  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 2.1.3 - "+(bug?"Bug report":"Feature idea"));
  }
  static void Open(Form f,string url){
   try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});f.Close();}

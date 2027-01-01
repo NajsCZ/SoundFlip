@@ -12,8 +12,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("SoundFlip")]
 [assembly: AssemblyProduct("SoundFlip")]
 [assembly: AssemblyDescription("Automatic audio switching for Windows")]
-[assembly: AssemblyVersion("2.1.2.0")]
-[assembly: AssemblyFileVersion("2.1.2.0")]
+[assembly: AssemblyVersion("2.1.3.0")]
+[assembly: AssemblyFileVersion("2.1.3.0")]
 
 sealed class Tile:Button {
  public string Key;
@@ -36,7 +36,8 @@ sealed class SoundFlip:Form {
  Config C {get{return ui.cfg;}}
  readonly Router router=new Router();
  readonly Timer timer=new Timer{Interval=1000};
- readonly NotifyIcon tray=new NotifyIcon{Text="SoundFlip"};
+ readonly NotifyIcon tray=new NotifyIcon{Text="SoundFlip - Click to open, right-click for Exit"};
+ readonly TrayLifetime lifetime;
  readonly ToolTip tip=new ToolTip{ShowAlways=true};
  readonly Dictionary<string,Tile> controls=new Dictionary<string,Tile>();
  List<Receiver> receivers=new List<Receiver>();
@@ -56,13 +57,19 @@ sealed class SoundFlip:Form {
    var tile=new Tile(pair.Key,ui);
    tile.Click+=delegate{HandleClick(tile);};controls.Add(pair.Key,tile);Controls.Add(tile);
   }
+  lifetime=new TrayLifetime(Hide,Close);
   tray.MouseClick+=delegate(object sender,MouseEventArgs e){if(e.Button==MouseButtons.Left)Restore();};
   tray.ContextMenuStrip=new ContextMenuStrip();
   tray.ContextMenuStrip.Items.Add("Open SoundFlip",null,delegate{Restore();});
-  tray.ContextMenuStrip.Items.Add("Exit",null,delegate{Close();});
-  Resize+=delegate{if(ready&&WindowState==FormWindowState.Minimized)Hide();};
-  FormClosing+=delegate{closing=true;timer.Stop();tray.Visible=false;};
-  FormClosed+=delegate{timer.Dispose();tip.Dispose();tray.ContextMenuStrip.Dispose();tray.Dispose();};
+  tray.ContextMenuStrip.Items.Add("Exit",null,delegate{lifetime.Exit();});
+  Resize+=delegate{if(ready&&tray.Visible&&WindowState==FormWindowState.Minimized)Hide();};
+  FormClosing+=delegate(object sender,FormClosingEventArgs e){
+   lifetime.OnClosing(e,ready&&tray.Visible);
+  };
+  FormClosed+=delegate{
+   closing=true;timer.Stop();tray.Visible=false;
+   timer.Dispose();tip.Dispose();tray.ContextMenuStrip.Dispose();tray.Dispose();
+  };
   timer.Tick+=delegate{Poll();};
   Shown+=delegate{Init(quiet);};
  }
@@ -116,7 +123,7 @@ sealed class SoundFlip:Form {
    string path=File.Exists(configPath)?configPath:legacyPath;
    bool first=!File.Exists(path);
    if(!first)ui.cfg=Config.Load(File.ReadAllLines(path));
-   if(!Detector.Valid()){MessageBox.Show(this,"Extract the full ZIP. The original HeadsetControl.exe must be next to SoundFlip.exe.","SoundFlip");Close();return;}
+   if(!Detector.Valid()){MessageBox.Show(this,"Extract the full ZIP. The original HeadsetControl.exe must be next to SoundFlip.exe.","SoundFlip");lifetime.Exit();return;}
    using(var reg=Registry.CurrentUser.OpenSubKey(runKey))
     ui.startup=reg!=null&&StartupChoice.IsCurrent(reg.GetValue("G522Switch") as string,Application.ExecutablePath);
    tray.Visible=true;
@@ -132,7 +139,11 @@ sealed class SoundFlip:Form {
    }
    ready=true;Save();Redraw();Poll();
    await Scan(false,first);
-  }catch(Exception e){MessageBox.Show(this,"Could not start SoundFlip. "+e.Message,"SoundFlip");Close();}
+  }catch(Exception e){
+   if(closing)return;
+   MessageBox.Show(this,"Could not start SoundFlip. "+e.Message,"SoundFlip");
+   lifetime.Exit();
+  }
  }
  async Task Scan(bool show,bool first=false){
   if(ui.scanning||closing)return;
@@ -144,7 +155,7 @@ sealed class SoundFlip:Form {
    if(first&&original==generation&&C.Sensor==""&&receivers.Count==1&&!C.Enabled&&!C.Head.Locked){
     C.Sensor=receivers[0].Id;C.SensorName=receivers[0].Name;Changed();
    }
-   if(show)SensorMenu();
+   if(show&&Visible)SensorMenu();
   }finally{if(!closing){ui.scanning=false;controls["refresh"].Invalidate();}}
  }
  async void Poll(){

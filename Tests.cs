@@ -4,10 +4,40 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Drawing;
+using System.Windows.Forms;
 class Tests {
  static int n;
  static void Check(bool ok,string name){if(!ok)throw new Exception(name);n++;}
+ static void TestTray(){
+  int hidden=0,closed=0;
+  TrayLifetime tray=null;
+  tray=new TrayLifetime(()=>hidden++,delegate{
+   // WinForms can report the same reason for Close() and the title-bar X.
+   var exit=new FormClosingEventArgs(CloseReason.UserClosing,false);
+   tray.OnClosing(exit,true);
+   if(!exit.Cancel)closed++;
+  });
+  var early=new FormClosingEventArgs(CloseReason.UserClosing,false);
+  tray.OnClosing(early,false);
+  Check(!early.Cancel&&hidden==0,"No hidden window when the tray is unavailable");
+  for(int i=1;i<=3;i++){
+   var x=new FormClosingEventArgs(CloseReason.UserClosing,false);
+   tray.OnClosing(x,true);
+   Check(x.Cancel&&hidden==i&&closed==0,"Hide to tray after reopening "+i);
+  }
+  foreach(var reason in new[]{CloseReason.WindowsShutDown,CloseReason.TaskManagerClosing,
+                             CloseReason.ApplicationExitCall,CloseReason.FormOwnerClosing}){
+   var systemClose=new FormClosingEventArgs(reason,false);
+   tray.OnClosing(systemClose,true);
+   Check(!systemClose.Cancel&&hidden==3,"Allow "+reason);
+  }
+  tray.Exit();
+  Check(closed==1&&hidden==3,"Exit from the tray closes the app");
+  tray.Exit();
+  Check(closed==1,"Ignore repeated exit requests");
+ }
  static void Main(){
+  TestTray();
   const string here=@"C:\Sound Flip\SoundFlip.exe";
   Check(!StartupChoice.IsCurrent(null,here),"No startup setting");
   Check(!StartupChoice.IsCurrent(@"""C:\Old\SoundFlip.exe"" /tray",here),"Different installation");
@@ -75,6 +105,6 @@ class Tests {
    reader.BaseStream.Position+=10;int offset=reader.ReadInt32();reader.BaseStream.Position=offset+4;
    Check(width==0&&height==0&&reader.ReadInt32()==256&&reader.ReadInt32()==512,"ICO 256x256 DIB plus mask");
   }
-  Console.WriteLine(n+" routing, settings, link and icon checks passed.");
+  Console.WriteLine(n+" tray, routing, settings, link and icon checks passed.");
  }
 }
