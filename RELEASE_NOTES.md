@@ -1,24 +1,17 @@
-# SoundFlip 3.0.0
+# SoundFlip 3.0.1 · Include calls
 
-**One PC, two headsets and a two-way intercom.** Share a game, movie or music with someone else and talk to each other while you listen. Both headsets connect to the same Windows PC.
+**Switch Discord calls along with your music.** When you turn off your last headset, SoundFlip can move incoming voices to your speakers or monitor. Turn the headset back on and both follow. This also works with Auto share and leaves your microphone settings alone.
 
-[**Download SoundFlip 3.0.0 for Windows x64 (ZIP)**](https://github.com/NajsCZ/SoundFlip/releases/download/v3.0.0/SoundFlip-3.0.0-Windows-x64.zip) · [Setup guide](https://github.com/NajsCZ/SoundFlip/blob/v3.0.0/README.md#quick-start)
+[**Download SoundFlip 3.0.1 for Windows x64 (ZIP)**](https://github.com/NajsCZ/SoundFlip/releases/download/v3.0.1/SoundFlip-3.0.1-Windows-x64.zip) · [Setup guide](https://github.com/NajsCZ/SoundFlip/blob/v3.0.1/README.md#include-calls)
 
-## Shared Mode
+## Set it up
 
-- **Auto share** starts playback on both selected headsets when the second one turns on. Switch one off and the other keeps playing.
-- **Auto mics** lets you talk in both directions, even at the same time. Approve both microphones once. The local intercom works offline within headset range, without a phone or a call app.
-- Adjust each microphone separately. **Lower PC sound while talking** can turn down games and music when either person speaks. Try 30% to start.
-- In manual Shared Mode, choose what the guest hears. Share the main output, one app or just your voice.
+1. Exit the old copy from the Windows tray. Extract the entire ZIP into a permanent folder such as `C:\SoundFlip` and run **SoundFlip.exe**. No installation is required.
+2. On Home, choose your headset and speakers. With sharing stopped, enable **Auto switch** and **Include calls** next to it.
+3. In Discord, choose **User Settings → Voice & Video → Output Device → Default**. Check that the Windows volume mixer also uses **Default** for Discord.
 
-## More than two headsets?
+**Include calls is off by default.** Once you enable it, people nearby can hear calls on speakers and a guest can hear them during Auto share. Turning it off leaves the current Windows call output selected.
 
-Add them under **Devices → Add headset**. SoundFlip has no fixed limit on saved headsets. Your PC, Windows and drivers determine which devices can be controlled independently. Normal switching follows the most recently activated headset and returns to speakers when all are off. Shared Mode plays on one selected pair at a time.
+If only music switches, check **Report** for the separate media and communications outputs. Apps with a fixed output can ignore Windows defaults. [Report an issue](https://github.com/NajsCZ/SoundFlip/issues) without sharing personal details.
 
-## Run or update
-
-1. Exit any older copy from the system tray near the Windows clock.
-2. Extract the entire Windows ZIP into its own folder, such as `C:\SoundFlip`. Keep `HeadsetControl.exe` beside `SoundFlip.exe`. No installation is required.
-3. Run **SoundFlip.exe**. New users select **MAIN** and **SPEAKERS** for automatic switching. Choose **GUEST** for a second listener. Existing users keep their local settings.
-
-Start at low volume. Microphones are opt-in. Sending both voices to another app as a single input requires a [compatible audio route](https://github.com/NajsCZ/SoundFlip/blob/v3.0.0/README.md#share-one-microphone-input-in-a-call-or-game). This portable build is unsigned.
+Portable, unsigned and open source for Windows 11 x64. If you already use 3.0.1 RC 1, the executable is unchanged. This release updates the instructions and download links.

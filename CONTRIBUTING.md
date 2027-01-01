@@ -1,4 +1,4 @@
-# Contributing to SoundFlip 3.0.0
+# Contributing to SoundFlip 3.0.1
 
 Work on a copy or a branch. Follow the [build instructions](README.md#build-a-local-copy) and run `RunChecks.cmd`. Include a test or a short explanation of what you checked. Say which results came from simulated devices and which from physical hardware.
 
@@ -31,7 +31,7 @@ Before a hardware test on Windows 11 x64, note your playback and recording defau
 
 - On a fresh Windows profile with connected devices, verify all three slots are empty and automatic options are off. Select **MAIN**, **GUEST** and **SPEAKERS** on Home. Swap the two headsets. Check that the order survives a restart. Open **Devices**, verify the same choices, and return with **Home**.
 - Test declining and accepting the first **Auto share** prompt. Verify that enabling it turns on **Automatic switching** and **Start with Windows** for the selected portable copy. Test the confirmation before replacing an older startup entry. Disable startup separately and verify a manual launch still respects the saved pair.
-- Start with one headset on. Expect ordinary playback. Turn on the other and verify automatic **Mirror main headset** starts only after both report **On**. Check stereo on both, the **Sharing now** button and guest volume. With **Auto mics** off, keep microphones closed, voice chat off and the separate communications default unchanged.
+- Start with one headset on. Expect ordinary playback. Turn on the other and verify automatic **Mirror main headset** starts only after both report **On**. Check stereo on both, the **Sharing now** button and guest volume. With **Auto mics** and **Include calls** off, keep microphones closed, voice chat off and the separate communications default unchanged.
 - Power down either headset. Verify mirroring stops and playback follows the remaining headset. Power down both and check speaker fallback. Repeat in the reverse order, with the window hidden, and after signing in with both headsets on. Check missing receivers, uncertain readings and a failed capture attempt. Repeated failures must not produce a rapid restart loop.
 - Verify **AutoShare.txt** stores only the opt-in and ordered pair. Try an invalid file and mismatched or duplicate IDs. No unapproved pair may start. Check that earlier manual microphone choices cannot grant microphone or chat permission at startup.
 - Turn **Auto share** off. Check ordinary switching and the existing startup choice remain unchanged. Change the pair and enter **Shared mode**. Verify the top **Home** button and bottom **Setup guide**.
@@ -64,6 +64,12 @@ Leave Auto share off for these tests.
 - Test **Mute both mics** from the tray with the window hidden. Reopen SoundFlip and verify it saves only the two headset and microphone IDs, levels and local conversation preference in `Native.txt`. With Auto share disabled, a fresh launch must leave sharing, microphones and voice transmission off.
 - Test voice chat only with an isolated spare playback output and its matching recording input. Keep all other audio and audible speakers off that path. Try a mismatched pair and confirm a failed test blocks sending. Use a private test call for a working pair. Both enabled voices should reach the input without game sound, notifications or incoming speech.
 - Test explicit app input selection and temporary Windows recording defaults separately. Check console, multimedia and communications roles after stopping. Preserve manual changes made during a session. Test disconnects during startup and playback, denied mic access, interrupted tests, stopping and tray exit.
+
+## Incoming call playback
+
+- With Auto switch enabled and all headsets off, choose the monitor for music and a different Windows communications output. Decline **Include calls** and confirm the two defaults stay separate. Confirm the prompt next time and verify only the communications playback endpoint moves to the monitor. Check the recording default before and after the switch.
+- In a private test call, set Discord and its Windows app output to Default. Play music and check both sources on headset power-up and confirmed power-off. Repeat after a restart. Repeat with Auto share, then power down one headset and finally the other. Check the three playback roles in **Report** after each transition.
+- Try a fixed Discord output. SoundFlip must leave the app preference alone. Change the Windows communications default manually while staying on the same device and verify it is left alone until the next transition. Turn **Include calls** off, restore a dedicated communications device and repeat the power cycle.
 
 ## Devices, automatic switching and release checks
 

@@ -69,7 +69,7 @@ partial class Design {
   }
   g.DrawImage(Logo,24,18,51,51);
   Text(g,home?"SoundFlip":"Devices",85,15,285,35,26,White,true);
-  Text(g,home?"v3.0.0":"Headsets and speakers",86,47,288,23,14,Muted);
+  Text(g,home?"v3.0.1":"Headsets and speakers",86,47,288,23,14,Muted);
 
   using(var brush=new LinearGradientBrush(new Rectangle(24,84,492,78),Color.FromArgb(21,42,55),Color.FromArgb(34,28,58),0f))
   using(var path=Box(24,84,492,78,15))g.FillPath(brush,path);

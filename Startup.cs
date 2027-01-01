@@ -37,16 +37,16 @@ static class Startup {
    if(string.IsNullOrWhiteSpace(directory)||!Path.IsPathRooted(directory))return false;
    Directory.CreateDirectory(directory);
    string path=Path.Combine(directory,name);
-   File.WriteAllText(path,"SoundFlip 3.0.0   "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+Environment.NewLine);
+   File.WriteAllText(path,"SoundFlip 3.0.1   "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+Environment.NewLine);
    log=path;return true;
   }catch(Exception){return false;}
  }
  static void BeginLog(){
   try{
    string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-   if(local!=""&&OpenLog(Path.Combine(local,"G522Switch"),"Startup-3000.log"))return;
+   if(local!=""&&OpenLog(Path.Combine(local,"G522Switch"),"Startup-3010.log"))return;
   }catch(Exception){}
-  try{OpenLog(Path.GetTempPath(),"SoundFlip-Startup-3000.log");}catch(Exception){}
+  try{OpenLog(Path.GetTempPath(),"SoundFlip-Startup-3010.log");}catch(Exception){}
  }
  internal static void Mark(string value){
   if(failed!=0)return;
@@ -56,7 +56,7 @@ static class Startup {
  [DllImport("user32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
  static extern int MessageBoxW(IntPtr parent,string text,string title,uint flags);
  static void Alert(string message){
-  try{MessageBoxW(IntPtr.Zero,message,"SoundFlip 3.0.0",0x00050030);}
+  try{MessageBoxW(IntPtr.Zero,message,"SoundFlip 3.0.1",0x00050030);}
   catch(Exception){try{MessageBox.Show(message,"SoundFlip");}catch(Exception){}}
  }
  internal static void Fail(Exception e){
@@ -125,7 +125,7 @@ static class Startup {
       string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
       if(!String.IsNullOrEmpty(local))ReportHistory.Start(Path.Combine(local,"G522Switch"));
      }catch(Exception){}
-     ReportHistory.Record("SoundFlip 3.0.0 / Session started");
+     ReportHistory.Record("SoundFlip 3.0.1 / Session started");
      BeginLog();Mark(quiet?"Startup with Windows":"Manual launch");
      AppDomain.CurrentDomain.UnhandledException+=delegate(object sender,UnhandledExceptionEventArgs e){
       var problem=e.ExceptionObject as Exception;if(problem!=null)Fail(problem);
@@ -141,7 +141,7 @@ static class Startup {
 
 // COM objects stay on the worker that enumerated them. Return strings only.
 sealed class StartupDevices {
- public string ConsoleOutput,MediaOutput;
+ public string ConsoleOutput,MediaOutput,CallOutput;
  public Exception InputFailure;
  public System.Collections.Generic.IDictionary<string,string> Outputs=new System.Collections.Generic.Dictionary<string,string>();
  public System.Collections.Generic.IDictionary<string,string> Inputs=new System.Collections.Generic.Dictionary<string,string>();
@@ -151,6 +151,7 @@ sealed class StartupDevices {
   // A default can be temporarily unavailable while a driver restarts.
   try{result.ConsoleOutput=Audio.Default(0);}catch(Exception){}
   try{result.MediaOutput=Audio.Default(1);}catch(Exception){}
+  try{result.CallOutput=Audio.Default(2);}catch(Exception){}
   // Losing microphone access must not dismantle a working playback route.
   if(needInputs)try{result.Inputs=Audio.Scan(1);}catch(Exception e){result.InputFailure=e;}
   return result;

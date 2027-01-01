@@ -1,16 +1,16 @@
 <p align="center">
   <img src="Brand.png" width="82" height="82" alt="SoundFlip logo">
 </p>
-<h1 align="center">SoundFlip 3.0</h1>
+<h1 align="center">SoundFlip 3.0.1</h1>
 <p align="center"><strong>One PC, two headsets and a two-way intercom.</strong><br>Share the game, talk to each other or switch automatically between headphones and speakers.</p>
 <p align="center">
-  <a href="https://github.com/NajsCZ/SoundFlip/releases/download/v3.0.0/SoundFlip-3.0.0-Windows-x64.zip"><img src="DownloadButton.svg" width="360" alt="Download SoundFlip 3.0.0 for Windows x64 (ZIP)"></a>
+  <a href="https://github.com/NajsCZ/SoundFlip/releases/download/v3.0.1/SoundFlip-3.0.1-Windows-x64.zip"><img src="DownloadButton.svg" width="360" alt="Download SoundFlip 3.0.1 for Windows x64 (ZIP)"></a>
 </p>
-<p align="center"><a href="https://github.com/NajsCZ/SoundFlip/releases/tag/v3.0.0">Version 3.0.0</a> · Windows 11 x64 · No installation required · <a href="LICENSE">MIT license</a></p>
+<p align="center"><a href="https://github.com/NajsCZ/SoundFlip/releases/tag/v3.0.1">Version 3.0.1</a> · Windows 11 x64 · No installation required · <a href="LICENSE">MIT license</a></p>
 
 **Turn on your headphones or plug them in, and SoundFlip switches Windows audio to them.** Turn off the last active pair and the sound goes back to your speakers. Save as many [headsets](#switch-among-multiple-headsets) as your PC can distinguish, then pick two for Shared Mode.
 
-[Quick start](#quick-start) · [Automatic switching](#switch-among-multiple-headsets) · [Voice chat](#share-one-microphone-input-in-a-call-or-game) · [Release notes](RELEASE_NOTES.md) · [Build from source](#build-a-local-copy)
+[Quick start](#quick-start) · [Discord playback](#include-calls) · [Automatic switching](#switch-among-multiple-headsets) · [Voice chat](#share-one-microphone-input-in-a-call-or-game) · [Release notes](RELEASE_NOTES.md) · [Build from source](#build-a-local-copy)
 
 ## Shared Mode and two-way intercom
 
@@ -35,14 +35,28 @@ Keep a gaming headset, wireless earbuds and a wired pair connected to one PC. Ad
 
 ## Quick start
 
-1. **Run SoundFlip.** Exit any older copy from the tray near the Windows clock. Extract the [Windows ZIP](https://github.com/NajsCZ/SoundFlip/releases/download/v3.0.0/SoundFlip-3.0.0-Windows-x64.zip) into a permanent folder such as `C:\SoundFlip`. Keep `HeadsetControl.exe` beside `SoundFlip.exe` and double-click `SoundFlip.exe`.
+1. **Run SoundFlip.** Exit any older copy from the tray near the Windows clock. Extract [SoundFlip-3.0.1-Windows-x64.zip](https://github.com/NajsCZ/SoundFlip/releases/download/v3.0.1/SoundFlip-3.0.1-Windows-x64.zip) into a permanent folder such as `C:\SoundFlip`. Keep `HeadsetControl.exe` beside `SoundFlip.exe` and double-click `SoundFlip.exe`.
 2. **Pick your devices.** On Home, choose your headset under **MAIN** and your speakers under **SPEAKERS**. Choose a second headset under **GUEST** for sharing. A new profile starts with empty slots. Upgrades keep your local settings.
-3. **Try the switch.** Enable **Automatic switching**. Set your player or game to the Windows default output and play something quietly. Leave USB receivers plugged in. If a powered-off headset still shows **On**, open **Devices → Headset detection**.
-4. **Try it together.** Enable **Auto share** and review the prompt. Turn on both headsets. To use the intercom, select **Auto mics**, check both microphone names and confirm. Use **Sharing now** to adjust levels.
+3. **Try the switch.** Enable **Auto switch** on Home. Set your player or game to the Windows default output and play something quietly. Leave USB receivers plugged in. If a powered-off headset still shows **On**, open **Devices → Headset detection**.
+4. **Switch calls too.** On Home, turn on [**Include calls**](#include-calls) next to **Auto switch**. In Discord, select **Voice & Video → Output Device → Default**. The option starts off because calls can be heard on speakers or a shared headset.
+5. **Try it together.** Enable **Auto share** and review the prompt. Turn on both headsets. To use the intercom, select **Auto mics**, check both microphone names and confirm. Use **Sharing now** to adjust levels.
 
 > **Privacy tip** — The guest can hear calls and notifications playing on MAIN. Audio can return to the speakers when all headsets are off. Mute the speakers before sharing private audio.
 
 **Speakers on a 3.5 mm jack** work when Windows offers the motherboard audio output separately from the headset. Under **SPEAKERS**, choose the sound card output, often **Speakers (Realtek Audio)**. The speakers' own power switch may be invisible to Windows. Leave them powered on for automatic playback. If both jacks share a single Windows output, SoundFlip cannot select between them.
+
+## Include calls
+
+**Want Discord to switch with your music?** Windows can use a separate output for calls. Enable **Include calls** to switch both outputs together.
+
+1. Choose your headset under **MAIN** and your monitor or speakers under **SPEAKERS**. Turn on **Auto switch**. If you are sharing, stop manual sharing or turn off one headset and wait for Auto share to stop.
+2. On Home, enable **Include calls** and confirm. It starts off for both new and existing users. People in the room may hear calls on the speakers. With Auto share, your guest may hear them too.
+3. In Discord, choose **User Settings → Voice & Video → Output Device → Default**. In Windows 11, check **Settings → System → Sound → Volume mixer → Apps → Discord** while Discord is playing. Set the output to **Default** there too. Leave the input alone.
+4. Play some music while a friend talks. Turn off the last headset, then turn it back on. Check that you hear both sources on each output. Rejoin the call if Discord keeps using its old output.
+
+**Include calls** follows Windows playback when the active device changes. It also works with Auto share on MAIN. Turning it off leaves the current Windows output selected and stops future communications changes during automatic switching. You can choose a separate call device again in Windows. Manual Shared Mode continues to manage playback defaults for that session.
+
+A fixed app output can bypass the Windows default. If you still hear only music, open **Report**, choose **Mark issue now**, wait for the next scan and check **Windows defaults**. With the last headset off, look for **media speakers, communications speakers**. The report shows the Windows defaults, not an individual app's output. No extra microphone or mixer is required to hear incoming calls.
 
 ## Auto share
 
@@ -57,7 +71,7 @@ SoundFlip remembers your pair across restarts. Here is what happens when those a
 | One turns off during sharing | Mirroring stops and playback goes to the remaining headset |
 | Both are off | Your saved speakers, when available |
 
-If you have more headsets, [normal switching](#which-device-plays) applies whenever the pair is not sharing. Sharing starts only when **both** selected headsets report **On**. Auto share alone leaves the microphones off. It preserves any separate Windows communications default. Sound played through MAIN can include private calls and notifications. Apps pinned to a different device may be absent from the guest mix.
+If you have more headsets, [normal switching](#which-device-plays) applies whenever the pair is not sharing. Sharing starts only when **both** selected headsets report **On**. Auto share alone leaves the microphones off. It preserves a separate communications output unless you enable **Include calls**. Sound played through MAIN can include private calls and notifications. Apps pinned to a different device may be absent from the guest mix.
 
 Select **Sharing now** to adjust **Guest volume**. Turn off **Auto share** before changing the pair or using manual **Shared mode**. This clears the Auto mics permission and leaves **Automatic switching** and **Start with Windows** as they were.
 
@@ -183,7 +197,7 @@ During normal automatic switching, the most recently powered-on headset takes pr
 
 A missing receiver alone does not trigger a switch to speakers while its Windows playback output remains active. Repeated wireless errors can resemble a power-off, and Windows can change outputs independently. For private audio, pause switching or mute the speakers. Apps with a fixed playback output may need to use **System Default**.
 
-Automatic switching changes the console and multimedia playback defaults. The separate communications default and microphones stay unchanged.
+Automatic switching changes the console and multimedia playback defaults. **Include calls** adds communications playback. Neither setting changes the default microphone.
 
 ## If the window does not open
 
@@ -191,7 +205,7 @@ Extract the entire Windows ZIP and run **SoundFlip.exe**. Double-click it again 
 
 Open **Check-startup.cmd** in the extracted folder for a read-only check. It looks for the two executables, checks whether SoundFlip is running and shows the latest local startup report. It does not launch the app, change settings or send data. Review the timestamp and text before sharing a screenshot.
 
-The report at `%LOCALAPPDATA%\G522Switch\Startup-3000.log` (fallback `%TEMP%\SoundFlip-Startup-3000.log`) contains the startup steps and error codes without device names or audio. A problem before managed startup can prevent creation of the report. Leave Windows security protections enabled.
+The report at `%LOCALAPPDATA%\G522Switch\Startup-3010.log` (fallback `%TEMP%\SoundFlip-Startup-3010.log`) contains the startup steps and error codes without device names or audio. A problem before managed startup can prevent creation of the report. Leave Windows security protections enabled.
 
 ## Checking and audio dropouts
 
@@ -224,6 +238,8 @@ To narrow down a dropout, play a quiet, continuous sound on GUEST alone, then on
 SoundFlip saves your device list in `%LOCALAPPDATA%\G522Switch\SoundFlip-Headsets.txt`. The folder name is retained for compatibility. Back up this folder before upgrading. If the device list is missing, SoundFlip imports earlier settings and leaves `SoundFlip.txt` and `settings.txt` intact.
 
 Launching another copy alone leaves the startup entry unchanged. To move startup, select **Start with Windows** in the new copy or enable **Auto share**, then confirm the change if prompted.
+
+SoundFlip remembers **Include calls** in `CallPlayback.txt` beside the device list. The file contains just the opt-in flag.
 
 Shared mode stores headset and mic identifiers, volumes, gains and the local conversation preference in `%LOCALAPPDATA%\G522Switch\Native.txt`. The optional `Native.txt.duck` file stores the speech reduction percentage. The adjacent `AutoShare.txt` stores the Auto share preference and the chosen MAIN and GUEST identifiers. `LocalMics.txt` stores the separate Auto mics permission for the approved headset, receiver and microphone IDs. Voice chat permission lasts only for the current manual session. SoundFlip processes audio in memory and does not save recordings or send telemetry.
 

@@ -12,8 +12,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("SoundFlip")]
 [assembly: AssemblyProduct("SoundFlip")]
 [assembly: AssemblyDescription("Automatic audio switching, two-headset sharing and local intercom for Windows")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.0.1.0")]
+[assembly: AssemblyFileVersion("3.0.1.0")]
 
 sealed class Tile:Button {
  public string Key;
@@ -35,6 +35,7 @@ sealed partial class SoundFlip:Form {
   configPath=Path.Combine(folder,"SoundFlip-Headsets.txt"),
   previousPath=Path.Combine(folder,"SoundFlip.txt"),legacyPath=Path.Combine(folder,"settings.txt"),
   micPath=Path.Combine(folder,"LocalMics.txt"),
+  callPath=Path.Combine(folder,"CallPlayback.txt"),
   autoPath=Path.Combine(folder,"AutoShare.txt"),sharedPath=Path.Combine(folder,"Native.txt");
  const string runKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
  readonly Design ui=new Design();
@@ -211,6 +212,14 @@ sealed partial class SoundFlip:Form {
   if(string.IsNullOrWhiteSpace(name))return "Headset";
   return name.Length>27?name.Substring(0,26)+"…":name;
  }
+ void RoutePlayback(string id){
+  ui.callIssue=false;
+  Audio.Set(id,ui.includeCalls,e=>{
+   ui.callIssue=true;
+   stability.Problem("Communications playback change",e);
+  });
+  stability.Route(C,settings,id);
+ }
  async void Poll(){
   if(!ready||closing||busy)return;
   busy=true;timer.Stop();timer.Interval=1000;int tick=generation;
@@ -234,12 +243,17 @@ sealed partial class SoundFlip:Form {
    // do not first send the song to G935 on the scan that should start both.
    string requested=null;
    string state=router.Evaluate(C,outputs,raw,id=>requested=id);
-   stability.ObserveDefaults(C,settings,snapshot.ConsoleOutput,snapshot.MediaOutput);
+   stability.ObserveDefaults(C,settings,snapshot.ConsoleOutput,snapshot.MediaOutput,snapshot.CallOutput);
    stability.Scan(C,settings,router,raw,outputs,runTime.ElapsedMilliseconds-began);
    ui.hasSpeakers=outputs.ContainsKey(C.Speakers.Id);
    UpdateShared(true);ScanAutomatic();
-   stability.Settings(C,settings,ui.startup,rule.Enabled,consent.Enabled,ui.hasSpeakers,problemSaving);
-   if(session==null&&requested!=null){Audio.Set(requested);stability.Route(C,settings,requested);}
+   stability.Settings(C,settings,ui.startup,rule.Enabled,consent.Enabled,ui.hasSpeakers,problemSaving,ui.includeCalls);
+   if(session==null&&requested!=null)RoutePlayback(requested);
+   else if(ui.includeCalls&&C.Enabled&&state!="checking"&&state!="unknown"&&!router.Confirming){
+    // Inform the user if the two defaults differ. Never fight an explicit
+    // Windows selection by writing the same preference every second.
+    ui.callIssue=!String.IsNullOrEmpty(snapshot.MediaOutput)&&!Config.Same(snapshot.MediaOutput,snapshot.CallOutput);
+   }
    RefreshHome();
    bool renamed=oldSpeaker!=C.Speakers.Name;
    for(int i=0;i<C.Heads.Count;i++)if(oldNames[i]!=C.Heads[i].Name)renamed=true;
@@ -263,7 +277,7 @@ sealed partial class SoundFlip:Form {
      "Waiting for a receiver. Your choices are saved.");break;
     case "checking":Status(C.Enabled?"Checking connections":"Switching paused",detail);break;
     case "testOn":case "testOff":
-     Status("Switching paused","Turn on Automatic switching when you’re ready.");break;
+     Status("Switching paused","Turn on Auto switch when you’re ready.");break;
     case "waitSpeakers":case "waitHead":Status("Automatic switching","Your saved outputs will be kept.");break;
     case "head":
      if(router.Active.Sensor==""&&Detector.ForEndpoint(router.Active.Name)!=null){

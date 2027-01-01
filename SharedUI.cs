@@ -412,7 +412,7 @@ sealed partial class SoundFlip {
    // Use a recent confirmed scan as soon as the worker closes its streams.
    // A slow shutdown or a manual stop must get a fresh scan instead.
    if(wasAuto&&expected&&rule.Enabled&&handoffAt>=0&&runTime.ElapsedMilliseconds-handoffAt<700){
-    try{router.Handoff(C,id=>{Audio.Set(id);stability.Route(C,settings,id);});}catch(Exception e){stability.Problem("Playback handoff",e);router.Invalidate();}
+    try{router.Handoff(C,RoutePlayback);}catch(Exception e){stability.Problem("Playback handoff",e);router.Invalidate();}
    }else router.Invalidate();
    handoffAt=-1;
    UpdateShared(false);

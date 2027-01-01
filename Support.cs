@@ -22,7 +22,7 @@ static class Support {
   return Profile+"/"+amount.ToString("0.##",CultureInfo.InvariantCulture)+code;
  }
  public static string Contact(bool bug){
-  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 3.0.0 - "+(bug?"Bug report":"Feature idea"));
+  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 3.0.1 - "+(bug?"Bug report":"Feature idea"));
  }
  public static bool CopyProjectLink(Action<string> copy){
   try{copy(ProjectUrl);return true;}
