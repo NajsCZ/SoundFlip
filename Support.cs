@@ -9,6 +9,7 @@ using System.Windows.Forms;
 static class Support {
  public const string Email="kingstoncz@gmail.com";
  public const string Profile="https://paypal.me/najscz";
+ public const string ProjectUrl="https://github.com/NajsCZ/SoundFlip";
  internal static readonly string[] Currencies={"USD","EUR","CZK"};
  internal const int DefaultCurrencyIndex=0;
  public static string Donate(string code,string input){
@@ -21,7 +22,28 @@ static class Support {
   return Profile+"/"+amount.ToString("0.##",CultureInfo.InvariantCulture)+code;
  }
  public static string Contact(bool bug){
-  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 2.1.3 - "+(bug?"Bug report":"Feature idea"));
+  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 3.0.0 - "+(bug?"Bug report":"Feature idea"));
+ }
+ public static bool CopyProjectLink(Action<string> copy){
+  try{copy(ProjectUrl);return true;}
+  catch(Exception){return false;}
+ }
+ public static void ShowProjectLink(Form owner,string message){
+  using(var f=new Form()){
+   f.FormBorderStyle=FormBorderStyle.FixedDialog;f.AutoScaleMode=AutoScaleMode.None;
+   f.BackColor=Design.Bg;f.Icon=owner.Icon;f.Text="SoundFlip | Share app";
+   f.MaximizeBox=f.MinimizeBox=f.ShowInTaskbar=false;f.StartPosition=FormStartPosition.CenterParent;
+   f.ClientSize=new Size(470,217);
+   LabelAt(f,"Share SoundFlip",20,34,22,true);
+   LabelAt(f,message,62,27,15);
+   var link=new TextBox{ReadOnly=true,Text=ProjectUrl,AccessibleName="SoundFlip GitHub link",
+    Font=new Font("Segoe UI",16,FontStyle.Regular,GraphicsUnit.Pixel),
+    BackColor=Design.Panel,ForeColor=Design.White,BorderStyle=BorderStyle.FixedSingle};
+   link.SetBounds(24,99,422,30);f.Controls.Add(link);
+   f.CancelButton=Add(f,"Close",327,153,119,delegate{f.Close();},true);
+   f.Shown+=delegate{link.Focus();link.SelectAll();};
+   f.ShowDialog(owner);
+  }
  }
  static void Open(Form f,string url){
   try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});f.Close();}

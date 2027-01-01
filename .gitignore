@@ -5,3 +5,15 @@ bin/
 obj/
 .vs/
 *.user
+
+# Local settings and diagnostic history
+*.log
+*.new
+*.duck
+SoundFlip-*.txt
+SoundFlip.txt
+Native.txt
+settings.txt
+AutoShare.txt
+LocalMics.txt
+*.zip

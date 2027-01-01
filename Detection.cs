@@ -18,6 +18,63 @@ public sealed class Receiver
 
 public static class Detector
 {
+    public const string G522 = "046d:0b18", G935 = "046d:0a87";
+    const string G933 = "046d:0a5b";
+
+    // HeadsetControl 4.4.0 reports one shared family name for several
+    // Logitech models. Only the exact USB vendor AND product ID identify them.
+    static string ProductName(string id, string fallback)
+    {
+        switch (id)
+        {
+            case G522: return "Logitech G522 LIGHTSPEED";
+            case G935: return "Logitech G935";
+            case G933: return "Logitech G933";
+            case "046d:0a5c": return "Logitech G633";
+            case "046d:0a89": return "Logitech G635";
+            case "046d:0ab5":
+            case "046d:0afe":
+            case "046d:0b1f": return "Logitech G733";
+            default: return fallback;
+        }
+    }
+
+    static readonly Regex ModelToken = new Regex(@"\b[Gg][0-9]+\w*\b");
+    static readonly Regex SharedNumbers = new Regex(@"\b[Gg]?[0-9]{3,}\s*/\s*[Gg]?[0-9]{3,}\b");
+    // Both names refer to 046d:0a87. G933 without the S is a different product.
+    static readonly Regex G935Pair = new Regex(@"\b(?:G935\s*/\s*G?933S|G933S\s*/\s*G?935)\b",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    static readonly Regex G933sName = new Regex(@"\bG933S\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    internal static bool IsG935Alias(string name)
+    {
+        return !String.IsNullOrEmpty(name) && (G935Pair.IsMatch(name) || G933sName.IsMatch(name));
+    }
+
+    // Windows can repeat the same model in the endpoint and adapter names.
+    // Multiple different models, family names and variants need manual selection.
+    public static Receiver ForEndpoint(string label)
+    {
+        if (String.IsNullOrWhiteSpace(label)) return null;
+        label = G935Pair.Replace(label, "G935");
+        if (SharedNumbers.IsMatch(label)) return null;
+        string id = null;
+        foreach (Match token in ModelToken.Matches(label))
+        {
+            string match;
+            switch (token.Value.ToUpperInvariant())
+            {
+                case "G522": match = G522; break;
+                case "G933S": case "G935": match = G935; break;
+                case "G933": match = G933; break;
+                default: return null;
+            }
+            if (id != null && id != match) return null;
+            id = match;
+        }
+        return id == null ? null : new Receiver(id, ProductName(id, label));
+    }
+
     const string ExpectedSha256 = "7655c4f43206a7e53891e86134d5f5b54009c00ec98fd6d6d7095ed218399c96";
     static readonly string Folder = AppDomain.CurrentDomain.BaseDirectory;
     static readonly string Helper = Path.Combine(Folder, "HeadsetControl.exe");
@@ -39,41 +96,38 @@ public static class Detector
     }
 
     // Only read-only requests. Keep the executable open without write or delete
-    // sharing from verification through launch. Avoid overlapping USB requests.
+    // sharing from verification through launch. Each probe targets one USB ID.
     static string Run(string arguments, out int exitCode)
     {
         exitCode = -1;
-        lock (Access)
+        try
         {
-            try
+            using (var file = File.OpenRead(Helper))
             {
-                using (var file = File.OpenRead(Helper))
+                if (!Check(file)) return "Check the bundled HeadsetControl.exe file.";
+                var start = new ProcessStartInfo(Helper, arguments) {
+                    WorkingDirectory = Folder,
+                    CreateNoWindow = true, UseShellExecute = false,
+                    RedirectStandardOutput = true, RedirectStandardError = true,
+                    StandardOutputEncoding = Encoding.UTF8
+                };
+                using (var p = Process.Start(start))
                 {
-                    if (!Check(file)) return "Check the bundled HeadsetControl.exe file.";
-                    var start = new ProcessStartInfo(Helper, arguments) {
-                        WorkingDirectory = Folder,
-                        CreateNoWindow = true, UseShellExecute = false,
-                        RedirectStandardOutput = true, RedirectStandardError = true,
-                        StandardOutputEncoding = Encoding.UTF8
-                    };
-                    using (var p = Process.Start(start))
+                    var stdout = p.StandardOutput.ReadToEndAsync();
+                    var stderr = p.StandardError.ReadToEndAsync();
+                    if (!p.WaitForExit(8500))
                     {
-                        var stdout = p.StandardOutput.ReadToEndAsync();
-                        var stderr = p.StandardError.ReadToEndAsync();
-                        if (!p.WaitForExit(8500))
-                        {
-                            if (!p.HasExited) p.Kill();
-                            return "Receiver check timed out.";
-                        }
-                        if (!stdout.Wait(500) || !stderr.Wait(500)) return "Receiver check incomplete.";
-                        string text = stdout.Result.Trim();
-                        exitCode = p.ExitCode;
-                        return text;
+                        if (!p.HasExited) p.Kill();
+                        return "Receiver check timed out.";
                     }
+                    if (!stdout.Wait(500) || !stderr.Wait(500)) return "Receiver check incomplete.";
+                    string text = stdout.Result.Trim();
+                    exitCode = p.ExitCode;
+                    return text;
                 }
             }
-            catch (Exception) { return "Could not run HeadsetControl.exe."; }
         }
+        catch (Exception) { return "Could not run HeadsetControl.exe."; }
     }
 
     // For 4.4.0, --capabilities in standard output uses HID enumeration,
@@ -105,7 +159,7 @@ public static class Detector
                                 StringComparison.OrdinalIgnoreCase))
                             label = label.Substring(0, start).Trim();
                     }
-                    current = UsbId.IsMatch(id) ? new Receiver(id, label) : null;
+                    current = UsbId.IsMatch(id) ? new Receiver(id, ProductName(id, label)) : null;
                 }
                 else if (current != null && line == "* battery" && ids.Add(current.Id))
                     result.Add(current);
@@ -117,7 +171,8 @@ public static class Detector
     public static List<Receiver> Discover()
     {
         int code;
-        var output = Run("--capabilities", out code);
+        string output;
+        lock (Access) output = Run("--capabilities", out code);
         return code == 0 ? Parse(output) : new List<Receiver>();
     }
 
@@ -128,6 +183,29 @@ public static class Detector
         if (code == -1 && !String.IsNullOrEmpty(output) && output != "false" && output != "true")
             return output;
         return "Receiver check unavailable.";
+    }
+
+    // A sleeping receiver can take almost a second to respond. Poll distinct
+    // models together, with a bound on subprocesses. Scans never overlap a batch.
+    public static Dictionary<string,string> ProbeAll(IEnumerable<string> sensors)
+    {
+        return ReadBatch(sensors, Probe);
+    }
+
+    internal static Dictionary<string,string> ReadBatch(IEnumerable<string> sensors, Func<string,string> read)
+    {
+        var ids = new HashSet<string>(sensors, StringComparer.OrdinalIgnoreCase);
+        var results = new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
+        lock (Access)
+        {
+            var options = new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = 3 };
+            System.Threading.Tasks.Parallel.ForEach(ids, options, id => {
+                if (String.IsNullOrEmpty(id)) return;
+                string result = read(id);
+                lock (results) results.Add(id, result);
+            });
+        }
+        return results;
     }
 
     // Caller should only select IDs from Discover() or the saved selection.
