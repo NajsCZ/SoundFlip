@@ -24,9 +24,17 @@ SoundFlip can check the wireless connection on supported receivers. It can also 
 
 ## Get started
 
-[Download the Windows ZIP](https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.2/SoundFlip-2.1.2-Windows-x64.zip), extract the entire archive into a permanent folder and open `SoundFlip.exe`. Keep `HeadsetControl.exe` beside it. The ZIP also includes the `Source` and `ThirdParty` folders, `LICENSE` and `README.txt`.
+**No installation is required.** SoundFlip runs directly from the folder where you extract it.
+
+1. [Download the Windows ZIP](https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.2/SoundFlip-2.1.2-Windows-x64.zip).
+2. Right-click the ZIP in File Explorer and select **Extract All**. Choose a permanent folder on your C: drive, such as `C:\SoundFlip`, or any other folder where you can save files.
+3. Open the extracted folder and double-click `SoundFlip.exe`. Keep `HeadsetControl.exe` in the same folder.
+
+The ZIP also includes the `Source` and `ThirdParty` folders, `LICENSE` and `README.txt`.
 
 > GitHub’s **Code → Download ZIP** option contains only the source code. Use **Download for Windows x64** above to get the app.
+
+### Set up automatic switching
 
 1. Choose your **Headphones** and **Speakers**. Click each padlock to keep that selection even when the device is off at startup.
 2. Choose **Connection detection** using the table below.
@@ -63,7 +71,7 @@ Expected SHA-256 for the helper
 7655c4f43206a7e53891e86134d5f5b54009c00ec98fd6d6d7095ed218399c96
 ```
 
-The test build shares audio settings with your installed copy. Launching another copy leaves the existing startup entry unchanged.
+The test build shares audio settings with the copy you normally use. Launching another copy leaves the existing startup entry unchanged.
 
 ## Make it your own
 
