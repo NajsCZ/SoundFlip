@@ -9,17 +9,19 @@ using System.Windows.Forms;
 static class Support {
  public const string Email="kingstoncz@gmail.com";
  public const string Profile="https://paypal.me/najscz";
+ internal static readonly string[] Currencies={"USD","EUR","CZK"};
+ internal const int DefaultCurrencyIndex=0;
  public static string Donate(string code,string input){
   string value=(input??"").Trim().Replace(',','.');
   decimal amount;
   if(!Regex.IsMatch(value,@"\A[0-9]{1,8}(?:\.[0-9]{1,2})?\z")||
      !decimal.TryParse(value,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out amount)||amount<=0)
    throw new ArgumentException("Enter a positive amount with up to two decimal places.");
-  if(code!="CZK"&&code!="EUR"&&code!="USD")throw new ArgumentException("Unsupported currency");
+  if(Array.IndexOf(Currencies,code)<0)throw new ArgumentException("Unsupported currency");
   return Profile+"/"+amount.ToString("0.##",CultureInfo.InvariantCulture)+code;
  }
  public static string Contact(bool bug){
-  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 2.1.1 - "+(bug?"Bug report":"Feature idea"));
+  return "mailto:"+Email+"?subject="+Uri.EscapeDataString("SoundFlip 2.1.2 - "+(bug?"Bug report":"Feature idea"));
  }
  static void Open(Form f,string url){
   try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});f.Close();}
@@ -52,8 +54,8 @@ static class Support {
     amount.SetBounds(24,166,260,32);
     var currency=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList,
      Font=new Font("Segoe UI",17,FontStyle.Regular,GraphicsUnit.Pixel)};
-    currency.Items.AddRange(new object[]{"CZK","USD","EUR"});
-    currency.SelectedIndex=CultureInfo.CurrentCulture.Name=="cs-CZ"?0:2;
+    currency.Items.AddRange(Currencies);
+    currency.SelectedIndex=DefaultCurrencyIndex;
     currency.SetBounds(298,165,148,34);
     f.Controls.Add(amount);f.Controls.Add(currency);
     f.AcceptButton=Add(f,"Continue to PayPal",24,228,422,delegate{

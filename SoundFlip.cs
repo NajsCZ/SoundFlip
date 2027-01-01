@@ -12,8 +12,8 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("SoundFlip")]
 [assembly: AssemblyProduct("SoundFlip")]
 [assembly: AssemblyDescription("Automatic audio switching for Windows")]
-[assembly: AssemblyVersion("2.1.1.0")]
-[assembly: AssemblyFileVersion("2.1.1.0")]
+[assembly: AssemblyVersion("2.1.2.0")]
+[assembly: AssemblyFileVersion("2.1.2.0")]
 
 sealed class Tile:Button {
  public string Key;

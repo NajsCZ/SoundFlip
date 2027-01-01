@@ -51,7 +51,9 @@ class Tests {
   outputs.Remove("h");probe("unknown");probe("unknown");Check(log=="hs","Bluetooth disconnected");
   outputs.Add("h","Bluetooth");probe("unknown");Check(log=="hsh","Bluetooth back");
   Check(!Config.Load(new[]{"h","h","1"}).Enabled,"no same endpoint");
-  foreach(string c in new[]{"CZK","EUR","USD"}){
+  Check(String.Join(",",Support.Currencies)=="USD,EUR,CZK","currency order");
+  Check(Support.Currencies[Support.DefaultCurrencyIndex]=="USD","default currency");
+  foreach(string c in Support.Currencies){
    Check(Support.Donate(c,"25")=="https://paypal.me/najscz/25"+c,"payment URL "+c);
    Check(Support.Donate(c,"3,50")=="https://paypal.me/najscz/3.5"+c,"comma "+c);
    Check(Support.Donate(c,"3.05")=="https://paypal.me/najscz/3.05"+c,"point "+c);
