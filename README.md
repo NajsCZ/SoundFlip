@@ -3,7 +3,10 @@
 </p>
 <h1 align="center">SoundFlip</h1>
 <p align="center"><strong>Automatic audio switching for Windows 11</strong></p>
-<p align="center">Version 2.1.2 · Windows x64 · <a href="LICENSE">MIT license</a></p>
+<p align="center">
+  <a href="https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.2/SoundFlip-2.1.2-Windows-x64.zip"><img src="DownloadButton.svg" width="360" alt="Download SoundFlip for Windows x64 (ZIP)"></a>
+</p>
+<p align="center"><a href="https://github.com/NajsCZ/SoundFlip/releases/tag/v2.1.2">Version 2.1.2</a> · 2.59 MB · No installation required · <a href="LICENSE">MIT license</a></p>
 
 **Turn on your headphones or plug them in, and SoundFlip switches your audio to them. Turn them off or disconnect them, and your audio goes back to your speakers.**
 
@@ -21,7 +24,9 @@ SoundFlip can check the wireless connection on supported receivers. It can also 
 
 ## Get started
 
-[Download SoundFlip for Windows x64](https://github.com/NajsCZ/SoundFlip/releases/latest) and choose **SoundFlip-2.1.2-Windows-x64.zip** under **Assets**. Extract the entire ZIP into a permanent folder and open `SoundFlip.exe`. Keep `HeadsetControl.exe` beside it. If you downloaded the source from GitHub, follow the [build instructions](#build-from-source) first.
+[Download the Windows ZIP](https://github.com/NajsCZ/SoundFlip/releases/download/v2.1.2/SoundFlip-2.1.2-Windows-x64.zip), extract the entire archive into a permanent folder and open `SoundFlip.exe`. Keep `HeadsetControl.exe` beside it. The ZIP also includes the `Source` and `ThirdParty` folders, `LICENSE` and `README.txt`.
+
+> GitHub’s **Code → Download ZIP** option contains only the source code. Use **Download for Windows x64** above to get the app.
 
 1. Choose your **Headphones** and **Speakers**. Click each padlock to keep that selection even when the device is off at startup.
 2. Choose **Connection detection** using the table below.

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="58" viewBox="0 0 360 58" role="img" aria-labelledby="label">
+  <title id="label">Download for Windows x64 (ZIP)</title>
+  <defs>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="35%">
+      <stop stop-color="#2be7f7"/>
+      <stop offset="1" stop-color="#64f6be"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="359" height="57" rx="14" fill="url(#accent)" stroke="#0c0e18" stroke-opacity=".22"/>
+  <g fill="#0c0e18" font-family="Segoe UI, Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <path d="M32 17v15m-7-7 7 7 7-7M21 33v4q0 3 3 3h16q3 0 3-3v-4" fill="none" stroke="#0c0e18" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="169" y="35" font-size="17" textLength="221" lengthAdjust="spacingAndGlyphs">Download for Windows x64</text>
+    <rect x="295" y="16" width="48" height="26" rx="7"/>
+    <text x="319" y="34" fill="#64f6be" font-size="14" letter-spacing="1">ZIP</text>
+  </g>
+</svg>
