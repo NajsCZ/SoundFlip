@@ -140,6 +140,49 @@ internal static class NativeDefaultsTests {
   Check(session.Restore()==""&&audio.ids[0,0]=="outExternal"&&audio.ids[0,1]=="outExternal",
    "honor a new Windows route selected while reading a linked peer");
  }
+ static void AutomaticCalls(){
+  foreach(bool linked in new[]{false,true}){
+   var f=new Fake(linked);
+   Fails(delegate{new NativeDefaults(true,f.Read,f.Write,true,true);},"call playback grants no mic permission");
+   var n=new NativeDefaults(false,f.Read,f.Write,true,true);
+   n.Playback("outMain");n.Verify();
+   Check(f.All(0,"outMain")&&f.writes[0]==(linked?2:3),"opt-in playback includes calls");
+   n.Playback("outMain");
+   Check(f.writes[0]==(linked?2:3),"no repeated communications writes");
+   Check(n.Restore()==""&&f.Original()&&f.reads[1]+f.writes[1]==0,"opt-in restores outputs only");
+   n=new NativeDefaults(false,f.Read,f.Write,true,true);
+   n.Playback("outMain");f.Write("outExternal",2);n.Verify();n.Playback("outNew");
+   Check(f.ids[0,2]=="outExternal"&&n.Restore()==""&&f.ids[0,2]=="outExternal","leave manual communications change alone");
+  }
+  var linkedAll=new Fake(true){allLinked=true};linkedAll.ids[0,2]="out0";
+  var session=new NativeDefaults(false,linkedAll.Read,linkedAll.Write,true,true);
+  session.Playback("outMain");
+  Check(linkedAll.All(0,"outMain")&&linkedAll.writes[0]==1,"linked default includes calls in a single write");
+  Check(session.Restore()==""&&linkedAll.All(0,"out0"),"linked call device restored");
+  for(int mode=0;mode<6;mode++){
+   var f=new Fake();
+   if(mode==0)f.failRead=2;
+   if(mode==1)f.failBefore=2;
+   if(mode==2)f.failAfter=2;
+   if(mode==3)f.ignore=2;
+   if(mode==4)f.blockReadAfter=2;
+   var n=new NativeDefaults(false,f.Read,f.Write,true,true);
+   n.Playback("outMain");
+   if(mode==5)f.failRead=2;
+   n.Verify();
+   Check(f.ids[0,0]=="outMain"&&f.ids[0,1]=="outMain","call failure leaves media playing "+mode);
+   Check(f.reads[1]+f.writes[1]==0&&f.writes[0]==(mode==0?2:3),"no mic access or call retry "+mode);
+   f.failRead=f.failBefore=f.failAfter=f.ignore=f.blockReadAfter=-1;
+   Check(n.Restore()==""&&f.Original(),"restore optional output after recovery "+mode);
+  }
+  var pending=new Fake();
+  var partial=new NativeDefaults(false,pending.Read,pending.Write,true,true);
+  Check(!partial.StartPlayback("outMain",()=>pending.writes[0]<2)&&pending.ids[0,2]=="out2",
+    "cancel before changing the call output");
+  Check(partial.Restore()==""&&pending.Original(),"cancelled call playback restores media");
+  var media=new Fake{failRead=1};
+  Fails(delegate{new NativeDefaults(false,media.Read,media.Write,true,true);},"media roles remain required");
+ }
  static void Recovery(){
   var f=new Fake{failRead=5};
   Fails(delegate{f.Snapshot(true);},"missing mic at startup");
@@ -171,7 +214,7 @@ internal static class NativeDefaultsTests {
   Check(n.Restore()==""&&f.Original(),"both owned targets restored");
  }
  public static int Run(){
-  passed=0;PlaybackOnly();Changes(false);Changes(true);Partial(false);Partial(true);LinkedCommunications();Automatic();Recovery();
+  passed=0;PlaybackOnly();Changes(false);Changes(true);Partial(false);Partial(true);LinkedCommunications();Automatic();AutomaticCalls();Recovery();
   return passed;
  }
 }

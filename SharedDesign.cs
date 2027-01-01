@@ -93,7 +93,7 @@ sealed class SharedDesign : Design {
    g.FillRectangle(brush,0,0,Width,3);
   g.DrawImage(Logo,24,16,50,50);
   Text(g,Automatic?"Auto share":"Shared mode",85,12,283,34,25,White,true);
-  Text(g,"SoundFlip  3.0.0",86,43,285,24,14,Muted);
+  Text(g,"SoundFlip  3.0.1",86,43,285,24,14,Muted);
   using(var fill=new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(24,78,491,65),Color.FromArgb(21,42,55),Color.FromArgb(34,28,58),0f))
   using(var box=Box(24,78,491,65,13))g.FillPath(fill,box);
   int on=0,live=0;

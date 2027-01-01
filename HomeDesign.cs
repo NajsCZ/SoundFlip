@@ -13,12 +13,14 @@ partial class Design {
   {"page",new Rectangle(380,22,136,42)},
   {"first",new Rectangle(24,178,241,99)},{"secondHead",new Rectangle(275,178,241,99)},
   {"fallback",new Rectangle(24,286,492,67)},
-  {"together",new Rectangle(24,370,241,78)},{"autoMics",new Rectangle(275,370,241,78)},{"switching",new Rectangle(24,457,492,78)}
+  {"together",new Rectangle(24,370,241,78)},{"autoMics",new Rectangle(275,370,241,78)},
+  {"switching",new Rectangle(24,457,241,78)},{"calls",new Rectangle(275,457,241,78)}
  };
  public static bool Footer(string k){
   return k=="start"||k=="share"||k=="donate"||k=="source"||k=="shareApp"||k=="star"||k=="contact";
  }
  public bool autoMics=false,home=true,together=false,sharing=false,hasSpeakers=false;
+ public bool includeCalls=false,callIssue=false;
  public readonly string[] headNames={"",""},power={"",""};
  public string HomeLabel(string key){
   switch(key){
@@ -29,6 +31,7 @@ partial class Design {
     return (i==0?"Main headset":"Guest headset")+"  "+(headNames[i]==""?(i==0?"Choose headset":"Add headset (optional)"):headNames[i]+"  "+power[i]);
    case "fallback":return "Speakers  "+(cfg.Speakers.Id==""?"Choose speakers":cfg.Speakers.Name);
    case "switching":return "Automatic switching  "+(cfg.Enabled?"On":"Off");
+   case "calls":return "Include calls  "+(includeCalls?(callIssue?"Check output":"On"):"Off");
    case "autoMics":return "Auto mics  "+(autoMics?"On":"Off");
    case "together":return "Auto share  "+(together?"On":"Off");
    default:return "";
@@ -109,14 +112,15 @@ partial class Design {
    if(set&&!hasSpeakers)Text(g,"Offline",w-107,0,72,h,13,Muted,true,true);
    if(!sharing&&!together)Down(g,w-22,h/2);
   }else{
-   bool pair=k=="together",mics=k=="autoMics",on=pair?together:mics?autoMics:cfg.Enabled;
-   Color border=(pair||mics)&&on?(mics?Color.FromArgb(153,64,125):Color.FromArgb(45,122,128)):line;
-   Color fill=mics?Color.FromArgb(46,27,48):Color.FromArgb(19,41,53);
-   Card(g,(pair||mics)&&on&&!hot?fill:body,hot?Muted:border,1,1,w-3,h-3,13);
-   Text(g,pair?"Auto share":mics?"Auto mics":"Automatic switching",16,10,w-90,26,17,White,true);
-   string hint=pair?"Play on both headsets":mics?"Talk to each other":
-    "Switch to speakers when all headsets are off.";
-   Text(g,hint,16,37,w-82,28,pair||mics?13:14,Muted);
+   bool pair=k=="together",mics=k=="autoMics",calls=k=="calls";
+   bool on=pair?together:mics?autoMics:calls?includeCalls:cfg.Enabled;
+   Color border=on?(mics?Color.FromArgb(153,64,125):calls?Color.FromArgb(102,81,151):Color.FromArgb(45,122,128)):line;
+   Color fill=mics?Color.FromArgb(46,27,48):calls?Color.FromArgb(37,32,62):Color.FromArgb(19,41,53);
+   Card(g,on&&!hot?fill:body,hot?Muted:border,1,1,w-3,h-3,13);
+   Text(g,pair?"Auto share":mics?"Auto mics":calls?"Include calls":"Auto switch",16,10,w-90,26,17,White,true);
+   string hint=pair?"Play on both headsets":mics?"Talk to each other":!calls?"Headsets or speakers":
+     !on?"Discord & voice apps":!cfg.Enabled?"Auto switch paused":callIssue?"Check call output":"Follow PC audio";
+   Text(g,hint,16,37,w-82,28,13,calls&&on&&callIssue?Color.FromArgb(255,201,60):Muted);
    Color track=on?Green:Border;
    Card(g,track,track,w-68,25,50,27,13);
    using(var b=new SolidBrush(on?Bg:White))g.FillEllipse(b,on?w-42:w-65,28,21,21);

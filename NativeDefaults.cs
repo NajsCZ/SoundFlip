@@ -5,25 +5,26 @@ using System;
 // the first write. A subsequent change by the user always takes precedence.
 internal sealed class NativeDefaults {
  const int Render=0,Capture=1;
- readonly int roles;
+ readonly int roles,optionalRole;
  readonly Func<int,int,string> get;
  readonly Action<string,int> set;
  readonly string[,] original,expected,pending;
  readonly bool[] active,linked,allLinked;
- bool closed;
+ bool closed,callsPaused;
 
- public NativeDefaults(bool includeMic,bool automated=false):this(includeMic,Audio.Default,Audio.SetRole,automated){}
- internal NativeDefaults(bool includeMic,Func<int,int,string> read,Action<string,int> write,bool automated=false){
+ public NativeDefaults(bool includeMic,bool automated=false,bool includeCalls=false):this(includeMic,Audio.Default,Audio.SetRole,automated,includeCalls){}
+ internal NativeDefaults(bool includeMic,Func<int,int,string> read,Action<string,int> write,bool automated=false,bool includeCalls=false){
   if(automated&&includeMic)throw new InvalidOperationException("Automatic listening cannot switch microphones.");
-  // Match standard switching for automatic playback. A separate default
-  // communications endpoint belongs to the user throughout the session.
-  roles=automated?2:3;
+  // Auto Share borrows the communications output only when requested.
+  // Manual sessions keep their existing three-role contract.
+  roles=automated&&!includeCalls?2:3;
+  optionalRole=automated&&includeCalls?2:-1;
   get=read;set=write;
   int flows=includeMic?2:1;
   original=new string[flows,roles];expected=new string[flows,roles];pending=new string[flows,roles];
   active=new bool[flows];linked=new bool[flows];allLinked=new bool[flows];
   for(int flow=0;flow<flows;flow++)for(int role=0;role<roles;role++)
-   original[flow,role]=expected[flow,role]=Read(flow,role);
+   original[flow,role]=expected[flow,role]=ReadForSession(flow,role);
  }
 
  static bool Same(string a,string b){return String.Equals(a,b,StringComparison.OrdinalIgnoreCase);}
@@ -35,13 +36,26 @@ internal sealed class NativeDefaults {
   }catch(Exception e){throw new InvalidOperationException("Cannot read the default "+Device(flow)+". Check Windows Sound settings.",e);}
   throw new InvalidOperationException("Select a default "+Device(flow)+" in Windows Sound settings.");
  }
+ // Optional call playback must never interrupt mirroring. Keep ownership
+ // information for Restore if a read failed after Windows accepted a write.
+ bool Paused(int role){return role==optionalRole&&callsPaused;}
+ string ReadForSession(int flow,int role){
+  if(Paused(role))return null;
+  try{return Read(flow,role);}
+  catch(InvalidOperationException){
+   if(role!=optionalRole)throw;
+   callsPaused=true;return null;
+  }
+ }
  void Forget(int flow,int role){
   expected[flow,role]=original[flow,role];pending[flow,role]=null;
  }
  void CheckFlow(int flow){
   for(int role=0;role<roles;role++){
-   if(Same(Read(flow,role),expected[flow,role]))continue;
+   string now=ReadForSession(flow,role);
+   if(now==null||Same(now,expected[flow,role]))continue;
    Forget(flow,role);
+   if(role==optionalRole){callsPaused=true;continue;}
    throw new InvalidOperationException("Windows changed the default "+Device(flow)+". Check your devices and start sharing again.");
   }
  }
@@ -61,18 +75,19 @@ internal sealed class NativeDefaults {
   CheckFlow(flow);
   active[flow]=true;
   for(int role=0;role<roles;role++){
-   if(Same(expected[flow,role],id))continue;
+   if(Paused(role)||Same(expected[flow,role],id))continue;
    // A slow Windows endpoint query may outlive the poll that authorized
    // automatic sharing. Do not write another role after cancellation.
    if(stillWanted!=null&&!stillWanted())return false;
    // Console and multimedia can move together. Remember both candidate
    // changes before calling Windows, even if a setter fails after writing.
-   for(int r=0;r<roles;r++)if(!Same(expected[flow,r],id))pending[flow,r]=id;
+   for(int r=0;r<roles;r++)if(!Paused(r)&&!Same(expected[flow,r],id))pending[flow,r]=id;
    Exception failure=null;
    try{set(id,role);}catch(Exception e){failure=e;}
    for(int r=0;r<roles;r++){
     if(pending[flow,r]==null)continue;
-    string now=Read(flow,r);
+    string now=ReadForSession(flow,r);
+    if(now==null)continue;
     if(Same(now,id)){
      expected[flow,r]=id;
      if(r!=role){
@@ -82,8 +97,10 @@ internal sealed class NativeDefaults {
     }
     pending[flow,r]=null;
    }
-   if(failure!=null||!Same(expected[flow,role],id))
+   if(failure!=null||!Same(expected[flow,role],id)){
+    if(role==optionalRole){callsPaused=true;continue;}
     throw new InvalidOperationException("Windows could not switch the default "+Device(flow)+". Reconnect it and try again.",failure);
+   }
    CheckFlow(flow);
   }
   return true;

@@ -17,6 +17,58 @@ static class StabilityTests {
   Check(count==2&&roles[0]=="G522"&&roles[1]=="G522","linked roles");
   Audio.ApplyChangedRoles("G522",i=>{if(i==1)throw new COMException();return roles[i];},write);
   Check(count==3&&roles[2]=="calls","default missing");
+  int errors=0;
+  Action<Exception> failed=e=>errors++;
+  Audio.ApplyChangedRoles("G522",i=>roles[i],write,true,failed);
+  Check(count==4&&roles[2]=="G522","music already correct, only communications changes");
+  Audio.ApplyChangedRoles("g522",i=>roles[i],write,true,failed);
+  Check(count==4&&errors==0,"no reselection of live communications output");
+  Audio.ApplyChangedRoles("monitor",i=>roles[i],(id,i)=>{write(id,i);roles[1]=roles[2]=id;},true,failed);
+  Check(count==5&&roles[2]=="monitor","read linked call role after media switch");
+  Audio.ApplyChangedRoles("headset",i=>roles[i],(id,i)=>{if(i==2)throw new COMException();write(id,i);},true,failed);
+  Check(count==7&&errors==1&&roles[0]==roles[1]&&roles[2]=="monitor","failed communications write isolated");
+  Audio.ApplyChangedRoles("headset",i=>{if(i==2)throw new COMException();return roles[i];},write,true,failed);
+  Check(count==7&&errors==2,"failed communications read isolated");
+  bool mediaFailure=false;
+  try{Audio.ApplyChangedRoles("monitor",i=>roles[i],(id,i)=>{throw new COMException();},true,failed);}
+  catch(COMException){mediaFailure=true;}
+  Check(mediaFailure&&errors==2,"ordinary media errors still reach the router");
+ }
+ static void Calls(){
+  string path=System.IO.Path.Combine(System.IO.Path.GetTempPath(),Guid.NewGuid().ToString("N")+".txt");
+  try{
+   Check(!CallPreference.Load(path),"legacy users keep their defaults");
+   System.IO.File.WriteAllText(path,"on");
+   Check(!CallPreference.Load(path),"ignore invalid preference");
+   CallPreference.Save(path,true);
+   Check(CallPreference.Load(path),"opt-in persists");
+   CallPreference.Save(path,false);
+   Check(!CallPreference.Load(path),"opt-out persists");
+  }finally{System.IO.File.Delete(path);}
+  var c=new Config();c.ChooseHead("headset","Logitech G522",false);
+  c.Speakers.Choose("monitor","Monitor");c.Enabled=true;
+  var outputs=new Dictionary<string,string>{{"headset","Logitech G522"},{"monitor","Monitor"}};
+  var raw=new Dictionary<string,string>();
+  var r=new Router();
+  string[] roles={"monitor","monitor","headset"};
+  int writes=0;bool follow=false;
+  Action<string> scan=v=>{
+   raw[Detector.G522]=v;
+   r.Evaluate(c,outputs,raw,id=>Audio.ApplyChangedRoles(id,i=>roles[i],(to,i)=>{writes++;roles[i]=to;},follow));
+  };
+  scan("false");scan("false");Check(writes==0&&roles[2]=="headset","preserve separate communications by default");
+  follow=true;r.Invalidate();scan("false");
+  Check(writes==1&&roles[2]=="monitor","opt in after monitor switch");
+  scan("true");scan("false");
+  Check(writes==4&&roles[2]=="headset","wait for confirmed power-off before switching calls");
+  scan("true");scan("false");scan("false");
+  Check(writes==7&&roles[2]=="monitor","confirmed off returns music and incoming speech to monitor");
+  roles[2]="manual";scan("false");scan("false");
+  Check(writes==7&&roles[2]=="manual","manual selection remains until a real transition");
+  outputs.Remove("monitor");scan("true");scan("false");scan("false");
+  Check(writes==10&&roles[2]=="headset","no write to missing speakers");
+  outputs["monitor"]="Monitor";scan("false");
+  Check(writes==13&&roles[2]=="monitor","recover when monitor returns");
  }
  static void Pair(){
   var c=new Config();
@@ -151,7 +203,7 @@ static class StabilityTests {
   Check(writes.Count==1,"do not switch a millisecond early");
   scan(1,"false");scan(100,"false");
   Check(route.State(b)=="Off"&&String.Join(",",writes)=="b,s","sustained shutdown triggers exactly one fallback");
-  diag.ObserveDefaults(c,pair,"s","s");diag.ObserveDefaults(c,pair,"private-endpoint","b");
+  diag.ObserveDefaults(c,pair,"s","s","b");diag.ObserveDefaults(c,pair,"private-endpoint","b","b");
   var report=diag.Report();
   Check(report.Contains("off confirmed")&&report.Contains("console speakers, media speakers")&&report.Contains("console other, media GUEST")&&!report.Contains("private-endpoint"),"separate anonymous Windows and probe events");
   scan(1000,"true");Check(writes.Count==3&&writes[2]=="b","positive response returns immediately");
@@ -306,13 +358,14 @@ static class StabilityTests {
    d.Scan(c,s,r,raw,outputs,300);
   }
   Check(String.Join(",",writes)=="private-jack,private-usb,private-jack","motherboard speakers follow USB headset");
-  d.ObserveDefaults(c,s,"private-jack","private-usb");
+  d.ObserveDefaults(c,s,"private-jack","private-usb","private-other");
   d.Problem("Load",new InvalidOperationException("private-email@example.invalid"));
   var w=new SharedSession(new SharedDevices(s,"private-jack")){FirstIssue="private text",MainErrors=1,MainCode=unchecked((int)0x88890004)};
   d.Worker(w);d.Note("User marked an issue");
   string report=d.Report();
   Check(report.Contains("0x88890004")&&report.Contains("InvalidOperationException")&&report.Contains("User marked an issue")&&
-        report.Contains("console speakers, media MAIN")&&report.Contains("Auto switch on")&&report.Contains("MAIN retry on"),"full diagnostic snapshot");
+        report.Contains("console speakers, media MAIN, communications other")&&report.Contains("Include calls off")&&
+        report.Contains("Auto switch on")&&report.Contains("MAIN retry on"),"full diagnostic snapshot");
   Check(!report.Contains("private")&&!report.Contains("Realtek")&&!report.Contains("example.invalid"),"no endpoint names, IDs or error payload");
   w.GuestPacketGaps=1;w.GuestPacketMax=125;w.GapMask=2;
   w.DuckFailed=true;w.DuckCode=unchecked((int)0x88890001);
@@ -321,5 +374,5 @@ static class StabilityTests {
   Check(report.Contains("Waiting: GUEST")&&report.Contains("Longest 0 / 330 ms | Waiting: none"),"missing GUEST packets and recovery");
   Check(report.Contains("0x88890001")&&report.IndexOf("0x88890001",StringComparison.Ordinal)==report.LastIndexOf("0x88890001",StringComparison.Ordinal),"one mixer warning");
  }
- public static int Run(){passed=0;Roles();Pair();History();ReportPreview();Dropouts();PlaybackGrace();VoiceGrace();RecordedG935Checks();ReportAndJack();return passed;}
+ public static int Run(){passed=0;Roles();Calls();Pair();History();ReportPreview();Dropouts();PlaybackGrace();VoiceGrace();RecordedG935Checks();ReportAndJack();return passed;}
 }

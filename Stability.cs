@@ -30,9 +30,9 @@ sealed class Stability {
   if(lastValue==message)return;
   lastValue=message;Note(message);
  }
- public void Settings(Config c,SharedSettings s,bool start,bool together,bool mics,bool speakers,bool failed){
+ public void Settings(Config c,SharedSettings s,bool start,bool together,bool mics,bool speakers,bool failed,bool includeCalls=false){
   Change(ref lastMode,"Auto switch "+Flag(c.Enabled)+" | Auto share "+Flag(together)+" | Auto mics "+Flag(mics)+
-   " | Start with Windows "+Flag(start)+" | Settings "+(failed?"save failed":"OK"));
+   " | Include calls "+Flag(includeCalls)+" | Start with Windows "+Flag(start)+" | Settings "+(failed?"save failed":"OK"));
   Change(ref lastDevices,"Saved headsets "+c.Heads.Count+" | MAIN "+Device(s.GetHead(c,0))+" | GUEST "+Device(s.GetHead(c,1))+
    " | Speakers "+(c.Speakers.Id==""?"unset":speakers?"available":"offline")+(c.Speakers.Locked?" locked":""));
   Change(ref lastLevels,"Mic gain "+s.Gain[0]+"/"+s.Gain[1]+"% | Listen "+s.Volume[0]+"/"+s.Volume[1]+
@@ -92,8 +92,9 @@ sealed class Stability {
   return Config.Same(target,c.Speakers.Id)?"speakers":Config.Same(target,pair.Phones[0])?"MAIN":
     Config.Same(target,pair.Phones[1])?"GUEST":"other";
  }
- public void ObserveDefaults(Config c,SharedSettings pair,string console,string media){
-  string line="Windows defaults: console "+Label(c,pair,console)+", media "+Label(c,pair,media);
+ public void ObserveDefaults(Config c,SharedSettings pair,string console,string media,string calls){
+  string line="Windows defaults: console "+Label(c,pair,console)+", media "+Label(c,pair,media)+
+    ", communications "+Label(c,pair,calls);
   if(lastDefaults!=line){Note(line);lastDefaults=line;}
  }
  public void Route(Config c,SharedSettings pair,string target){
@@ -127,7 +128,7 @@ sealed class Stability {
   return "unavailable";
  }
  public string Report(){
-  var report=new StringBuilder("SoundFlip 3.0.0   |   "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+" local time\r\n");
+  var report=new StringBuilder("SoundFlip 3.0.1   |   "+DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")+" local time\r\n");
   report.AppendLine("Windows build "+Number(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion","CurrentBuildNumber")+
    "   |   .NET Framework release "+Number(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full","Release")+
    "   |   Process "+(IntPtr.Size*8)+" bit");
@@ -140,6 +141,7 @@ sealed class Stability {
   report.AppendLine("Local mic pauses during USB rechecks: "+micPauses);
   report.AppendLine("Guest write gaps (60 ms or more): "+outputGaps+"   Longest: "+maxGap+" ms");
   report.AppendLine("USB readings and stream counters cannot verify what a listener heard.");
+  report.AppendLine("Apps with their own playback device can ignore Windows defaults.");
   report.AppendLine();
   report.AppendLine("RECENT EVENTS   |   Latest 600, oldest first");
   report.Append(ReportHistory.Read());

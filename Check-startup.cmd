@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-echo SoundFlip 3.0.0 - Startup check
+echo SoundFlip 3.0.1 - Startup check
 echo This check only reads local information. It does not start SoundFlip.
 echo.
 echo Files beside this check
@@ -32,16 +32,16 @@ echo Could not check whether SoundFlip.exe is running.
 
 :logs
 echo.
-echo SoundFlip 3.0.0 startup log - check the time against your last launch.
+echo SoundFlip 3.0.1 startup log - check the time against your last launch.
 set "entry="
-if defined LOCALAPPDATA if exist "%LOCALAPPDATA%\G522Switch\Startup-3000.log" for %%F in ("%LOCALAPPDATA%\G522Switch\Startup-3000.log") do if not "%%~zF"=="0" (
-  type "%LOCALAPPDATA%\G522Switch\Startup-3000.log" 2>nul
+if defined LOCALAPPDATA if exist "%LOCALAPPDATA%\G522Switch\Startup-3010.log" for %%F in ("%LOCALAPPDATA%\G522Switch\Startup-3010.log") do if not "%%~zF"=="0" (
+  type "%LOCALAPPDATA%\G522Switch\Startup-3010.log" 2>nul
   if not errorlevel 1 set "entry=yes"
 )
-if defined TEMP if exist "%TEMP%\SoundFlip-Startup-3000.log" for %%F in ("%TEMP%\SoundFlip-Startup-3000.log") do if not "%%~zF"=="0" (
+if defined TEMP if exist "%TEMP%\SoundFlip-Startup-3010.log" for %%F in ("%TEMP%\SoundFlip-Startup-3010.log") do if not "%%~zF"=="0" (
   echo.
   echo Backup startup log
-  type "%TEMP%\SoundFlip-Startup-3000.log" 2>nul
+  type "%TEMP%\SoundFlip-Startup-3010.log" 2>nul
   if not errorlevel 1 set "entry=yes"
 )
 if defined entry goto done

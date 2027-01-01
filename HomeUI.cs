@@ -53,6 +53,10 @@ sealed partial class SoundFlip {
      "Automatically copy the main headset to the guest only when both are on. Microphones stay off.";
    if(k=="autoMics")help=consent.Enabled?"Turn off both local mics. Keep sharing audio.":"Remember this pair for two-way local talk whenever both headsets are on.";
    if(k=="switching")help="Switch between a single headset and speakers. Turning this off also turns off Auto share.";
+   if(k=="calls")help=ui.includeCalls?
+    (ui.callIssue&&C.Enabled?"Calls may use a different output. Check Windows playback defaults and set the app output to Default.":
+    "Turn off to stop following future switches. The current Windows call output will stay selected."):
+    "Also switch incoming calls. Set your voice app's output to Default. Microphones stay as configured.";
    if(k=="report")help="Review app events and save a diagnostic report.";
    if(k=="page")help=ui.home?"Add, remove or lock devices and change how they are detected.":"Return to the main screen.";
    if(k=="fallback"||k=="first"||k=="secondHead"){
@@ -67,6 +71,7 @@ sealed partial class SoundFlip {
   }
  }
  void LoadPreferences(){
+  ui.includeCalls=CallPreference.Load(callPath);
   try{settings=SharedSettings.Load(sharedPath);}catch(Exception e){stability.Problem("Shared preferences load",e);settings=new SharedSettings();}
   rule=AutoShare.Load(autoPath);
   // A stale or edited opt-in must not transfer to a newly discovered headset.
@@ -191,6 +196,44 @@ sealed partial class SoundFlip {
    UpdateTray();Changed();
   }finally{changingSettings=false;}
  }
+ void ToggleCalls(){
+  if(changingSettings||closing)return;
+  if(session!=null){
+   MessageBox.Show(this,autoSession?"Turn off one headset and wait for Auto share to stop, then try again. Your Auto mics choice will be kept.":
+    "Stop manual sharing first. Include calls applies to automatic switching.","Include calls");
+   return;
+  }
+  bool enable=!ui.includeCalls;
+  if(enable&&(!C.Enabled||!C.Pair)){
+   MessageBox.Show(this,"Choose your headset and speakers, then turn on Auto switch first.","Include calls");
+   return;
+  }
+  changingSettings=true;
+  try{
+   if(enable){
+    string ask="Switch incoming calls with your music?"+
+     "\n\nWhen all headsets are off, people nearby may hear your call on your speakers or monitor. With Auto share, your guest may hear it too."+
+     "\n\nIn Discord, set Voice & Video → Output Device to Default. In the Windows volume mixer, use Default for Discord."+
+     "\n\nThis changes the Windows communications output only. Your microphone stays as configured. Turning this off leaves the current output selected.";
+    if(MessageBox.Show(this,ask,"Include calls",MessageBoxButtons.YesNo,MessageBoxIcon.Question,
+      MessageBoxDefaultButton.Button2)!=DialogResult.Yes||closing)return;
+   }
+   try{CallPreference.Save(callPath,enable);}
+   catch(Exception e){
+    stability.Problem("Include calls preference",e);
+    if(!enable){ui.includeCalls=false;ui.callIssue=false;RefreshHome();}
+    MessageBox.Show(this,enable?"Could not save your choice. Include calls is off.":
+     "Include calls is off for now. It could turn on again after a restart. Check write access to Local AppData.","SoundFlip");
+    return;
+   }
+   ui.includeCalls=enable;ui.callIssue=false;
+   stability.Note(enable?"Include calls enabled":"Include calls disabled");
+   RefreshHome();
+  }finally{changingSettings=false;}
+  // Enabling should also work when music already plays on the monitor.
+  // Disabling does not write any Windows defaults.
+  if(enable){generation++;router.Invalidate();if(!busy)Poll();}
+ }
  void ToggleSwitching(){
   if(!C.Pair){MessageBox.Show(this,"Choose a headset and speakers first.","SoundFlip");return;}
   if(session!=null&&!autoSession){MessageBox.Show(this,"Stop manual sharing first.","SoundFlip");return;}
@@ -213,6 +256,7 @@ sealed partial class SoundFlip {
    if(k=="together"){ToggleTogether();return;}
    if(k=="autoMics"){EnableSharing(true);return;}
    if(k=="switching"){ToggleSwitching();return;}
+   if(k=="calls"){ToggleCalls();return;}
    if(!DevicesEditable())return;
    if(k=="fallback"){OutputMenu(false,false,tile);return;}
    int i=k=="first"?0:1;
@@ -263,7 +307,7 @@ sealed partial class SoundFlip {
   shared.Stopping=false;shared.Active=false;shared.Starting=true;
   autoSession=automated;handoffAt=-1;
   var pair=new SharedDevices(settings,C.Speakers.Id);
-  session=new SharedSession(pair,automated,automated&&consent.Matches(settings,C));
+  session=new SharedSession(pair,automated,automated&&consent.Matches(settings,C),automated&&ui.includeCalls);
   shared.Notice=session.Notice;
   if(automated)session.Update(new SharedLevels(settings,shared.Power[0],shared.Power[1]),true);
   try{session.Start();}

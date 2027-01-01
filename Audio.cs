@@ -79,16 +79,26 @@ class Audio {
   var p=(Policy)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")));
   try{Marshal.ThrowExceptionForHR(p.SetDefaultEndpoint(id,role));}finally{Free(p);}
  }
- public static void Set(string id){
-  ApplyChangedRoles(id,role=>Default(role),SetRole);
+ public static void Set(string id,bool includeCalls,Action<Exception> onCallError){
+  ApplyChangedRoles(id,role=>Default(role),SetRole,includeCalls,onCallError);
  }
- internal static void ApplyChangedRoles(string id,Func<int,string> current,Action<string,int> set){
-  // Windows can link the two roles. Re-read the second one after the first
-  // write. Re-selecting a live USB endpoint can interrupt some drivers.
+ internal static void ApplyChangedRoles(string id,Func<int,string> current,Action<string,int> set,
+   bool includeCalls=false,Action<Exception> onCallError=null){
+  // Re-read each role after earlier writes. Windows can link defaults and
+  // re-selecting a live USB endpoint can interrupt some drivers.
   for(int role=0;role<2;role++){
    string before=null;
    try{before=current(role);}catch(COMException){}
    if(!Config.Same(id,before))set(id,role);
+  }
+  if(!includeCalls)return;
+  // Only eRender. A failed communications change must never restart the
+  // router or cause repeated writes to an otherwise working music output.
+  try{
+   if(!Config.Same(id,current(2)))set(id,2);
+  }catch(Exception e){
+   if(onCallError==null)throw;
+   onCallError(e);
   }
  }
 }
@@ -104,6 +114,21 @@ class Choice {
   if(Id==""||!devices.TryGetValue(Id,out label))return false;
   if(!Locked||Name=="")Name=label;
   return true;
+ }
+}
+// Keep older profile files readable by 3.0.0. Only an explicit, intact
+// opt-in authorizes the separate Windows communications playback role.
+static class CallPreference {
+ const string ChoiceText="SoundFlip 1 / Include communications playback";
+ public static bool Load(string path){
+  try{return File.Exists(path)&&File.ReadAllText(path)==ChoiceText;}
+  catch(Exception){return false;}
+ }
+ public static void Save(string path,bool enabled){
+  if(!enabled){File.Delete(path);return;}
+  string tmp=path+".new";
+  File.WriteAllText(tmp,ChoiceText);
+  if(File.Exists(path))File.Replace(tmp,path,null);else File.Move(tmp,path);
  }
 }
 // A profile pairs one Windows playback endpoint with its own power detector.

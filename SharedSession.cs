@@ -11,7 +11,7 @@ sealed class SharedSession {
  [DllImport("winmm.dll")][DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
  static extern uint timeEndPeriod(uint value);
  readonly SharedDevices devices;
- readonly bool automated,localMics;
+ readonly bool automated,localMics,includeCalls;
  readonly Thread worker;
  readonly object guard=new object();
  volatile bool stop,handoff;
@@ -42,8 +42,9 @@ sealed class SharedSession {
  public SharedSession(SharedDevices pair):this(pair,false){}
  public SharedSession(SharedDevices pair,bool automated):this(pair,automated,false){}
  // This capability applies to the immutable pair selected at session start.
- public SharedSession(SharedDevices pair,bool automated,bool localMics){
+ public SharedSession(SharedDevices pair,bool automated,bool localMics,bool includeCalls=false){
   this.localMics=automated&&localMics;
+  this.includeCalls=automated&&includeCalls;
   devices=pair;this.automated=automated;
   worker=new Thread(Run){Name="SoundFlip Shared mode"};
   worker.SetApartmentState(ApartmentState.MTA);
@@ -334,7 +335,7 @@ sealed class SharedSession {
   try{
    timing=timeBeginPeriod(1)==0;
    Cancel();Validate();Cancel();
-   var defaults=new NativeDefaults(!automated&&devices.UseWindowsMic&&devices.Voice!=null,automated);
+   var defaults=new NativeDefaults(!automated&&devices.UseWindowsMic&&devices.Voice!=null,automated,includeCalls);
    try{
     if(automated){Listen(defaults);return;}
     Process app=null;
